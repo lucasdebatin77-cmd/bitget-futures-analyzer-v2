@@ -1,0 +1,68 @@
+version: '3.8'
+
+services:
+  analyzer-v2:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: bitget-analyzer-v2
+    restart: unless-stopped
+    
+    environment:
+      # Bitget API
+      - BITGET_API_KEY=${BITGET_API_KEY}
+      - BITGET_API_SECRET=${BITGET_API_SECRET}
+      - BITGET_PASSPHRASE=${BITGET_PASSPHRASE}
+      
+      # Telegram Alerts
+      - TG_ALERT_TOKEN=${TG_ALERT_TOKEN}
+      - TG_CHAT_ID=${TG_CHAT_ID}
+      
+      # Twitter API (optional)
+      - TWITTER_BEARER=${TWITTER_BEARER}
+      
+      # General
+      - PYTHONUNBUFFERED=1
+      - CONFIG_PATH=/app/config/config.yaml
+    
+    volumes:
+      - ./config:/app/config
+      - ./signals:/app/signals
+      - ./logs:/app/logs
+      - ./dashboard:/app/dashboard
+    
+    ports:
+      - "8080:8080"
+    
+    networks:
+      - bitget-v2-network
+    
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  dashboard:
+    image: nginx:alpine
+    container_name: bitget-dashboard-v2
+    restart: unless-stopped
+    
+    volumes:
+      - ./dashboard:/usr/share/nginx/html
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf
+    
+    ports:
+      - "8081:80"
+    
+    networks:
+      - bitget-v2-network
+
+networks:
+  bitget-v2-network:
+    driver: bridge
+
+volumes:
+  signals:
+  logs:

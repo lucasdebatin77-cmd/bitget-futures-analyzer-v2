@@ -1,0 +1,85 @@
+# Bitget Futures Analyzer v2.0 Configuration
+
+bitget:
+  api_key: "${BITGET_API_KEY}"
+  api_secret: "${BITGET_API_SECRET}"
+  passphrase: "${BITGET_PASSPHRASE}"
+  sandbox: false
+
+# Sentiment Analysis
+sentiment:
+  twitter_bearer: "${TWITTER_BEARER}"
+  telegram_token: "${TG_SENTIMENT_TOKEN}"
+  groups:
+    - "t.me/crypto_br"
+    - "t.me/whales_alerts"
+    - "t.me/bitget_portugues"
+
+# Risk Management
+risk:
+  equity_percent: 0.01  # 1% per trade
+  max_positions: 3
+  max_daily_loss: 0.03  # 3% daily stop
+  max_drawdown: 0.05    # 5% max drawdown
+
+# Analysis Settings
+analysis:
+  loop_minutes: 3
+  min_confidence: 0.82
+  
+  symbols:
+    - BTCUSDT_UMCBL
+    - ETHUSDT_UMCBL
+    - SOLUSDT_UMCBL
+    - BNBUSDT_UMCBL
+    - AVAXUSDT_UMCBL
+  
+  timeframes:
+    context: 1h
+    timing: 15m
+    confirmation: 1m
+
+# Alert Configuration
+alert:
+  telegram_token: "${TG_ALERT_TOKEN}"
+  chat_id: "${TG_CHAT_ID}"
+  webhook_url: "${WEBHOOK_URL}"
+  min_confidence: 0.82
+
+# Technical Indicators
+indicators:
+  rsi_period: 14
+  rsi_oversold: 35
+  rsi_overbought: 65
+  
+  ema_fast: 9
+  ema_slow: 21
+  ema_trend: 50
+  ema_htf: 200
+  
+  atr_period: 14
+  atr_multiplier_sl: 1.5
+  
+  bb_period: 20
+  bb_std: 2
+
+# Backtest Settings
+backtest:
+  enabled: true
+  days: 30
+  optimize: true
+  target_winrate: 0.82
+  target_pf: 2.1
+
+# Logging
+logging:
+  level: INFO
+  file: logs/analyzer_v2.log
+  max_size: 10MB
+  backup_count: 5
+
+# Dashboard
+dashboard:
+  enabled: true
+  port: 8080
+  refresh_interval: 60
