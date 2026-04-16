@@ -1,4 +1,5 @@
 # Bitget Futures Analyzer v2.0 Configuration
+# Values `${VAR}` are read from environment (.env). Do NOT commit real credentials.
 
 bitget:
   api_key: "${BITGET_API_KEY}"
@@ -6,64 +7,58 @@ bitget:
   passphrase: "${BITGET_PASSPHRASE}"
   sandbox: false
 
-# Sentiment Analysis
 sentiment:
   twitter_bearer: "${TWITTER_BEARER}"
   telegram_token: "${TG_SENTIMENT_TOKEN}"
+  fear_greed_enabled: true
   groups:
     - "t.me/crypto_br"
     - "t.me/whales_alerts"
-    - "t.me/bitget_portugues"
 
-# Risk Management
 risk:
-  equity_percent: 0.01  # 1% per trade
+  equity_percent: 0.01
   max_positions: 3
-  max_daily_loss: 0.03  # 3% daily stop
-  max_drawdown: 0.05    # 5% max drawdown
+  max_daily_loss: 0.03
+  max_drawdown: 0.05
+  max_leverage: 20
 
-# Analysis Settings
 analysis:
   loop_minutes: 3
   min_confidence: 0.82
-  
+  parallel_symbols: true
+
   symbols:
-    - BTCUSDT_UMCBL
-    - ETHUSDT_UMCBL
-    - SOLUSDT_UMCBL
-    - BNBUSDT_UMCBL
-    - AVAXUSDT_UMCBL
-  
+    - "BTC/USDT:USDT"
+    - "ETH/USDT:USDT"
+    - "SOL/USDT:USDT"
+    - "BNB/USDT:USDT"
+    - "AVAX/USDT:USDT"
+
   timeframes:
     context: 1h
     timing: 15m
     confirmation: 1m
 
-# Alert Configuration
 alert:
   telegram_token: "${TG_ALERT_TOKEN}"
   chat_id: "${TG_CHAT_ID}"
   webhook_url: "${WEBHOOK_URL}"
   min_confidence: 0.82
+  retries: 3
 
-# Technical Indicators
 indicators:
   rsi_period: 14
   rsi_oversold: 35
   rsi_overbought: 65
-  
   ema_fast: 9
   ema_slow: 21
   ema_trend: 50
   ema_htf: 200
-  
   atr_period: 14
   atr_multiplier_sl: 1.5
-  
   bb_period: 20
   bb_std: 2
 
-# Backtest Settings
 backtest:
   enabled: true
   days: 30
@@ -71,15 +66,30 @@ backtest:
   target_winrate: 0.82
   target_pf: 2.1
 
-# Logging
 logging:
   level: INFO
   file: logs/analyzer_v2.log
-  max_size: 10MB
+  max_bytes: 10485760
   backup_count: 5
+  json_format: false
 
-# Dashboard
 dashboard:
   enabled: true
+  host: "0.0.0.0"
   port: 8080
   refresh_interval: 60
+  auth_token: "${DASHBOARD_TOKEN}"
+
+database:
+  path: "data/analyzer.sqlite"
+
+cache:
+  ohlcv_ttl_seconds: 60
+
+circuit_breaker:
+  failure_threshold: 5
+  reset_timeout_seconds: 60
+
+metrics:
+  enabled: true
+  port: 9090

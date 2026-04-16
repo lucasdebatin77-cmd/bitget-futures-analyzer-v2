@@ -21,3 +21,14 @@ htmlcov/
 dist/
 build/
 *.egg-info/
+
+# Runtime state
+data/
+signals/*.json
+logs/*
+!logs/.gitkeep
+!signals/.gitkeep
+
+# Mypy / ruff
+.mypy_cache/
+.ruff_cache/

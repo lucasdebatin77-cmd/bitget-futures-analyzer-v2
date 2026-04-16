@@ -3,16 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Bitget Analyzer v2.0</title>
+<title>Bitget Analyzer v2.1</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
   body { background:#0a0a0f; color:#e0e0e0; font-family:'Segoe UI',sans-serif; padding:20px; }
-
   .header { text-align:center; padding:24px 0 30px; }
   .header h1 { font-size:2em; color:#00e5ff; letter-spacing:2px; }
   .header p { color:#666; margin-top:6px; }
   .badge { display:inline-block; background:#00e5ff22; color:#00e5ff; border:1px solid #00e5ff44; border-radius:20px; padding:3px 14px; font-size:.8em; margin-top:8px; }
-
   .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:24px; }
   .stat { background:#13131a; border:1px solid #1e1e2e; border-radius:12px; padding:20px; text-align:center; }
   .stat .label { color:#666; font-size:.8em; text-transform:uppercase; letter-spacing:1px; margin-bottom:8px; }
@@ -21,213 +19,172 @@
   .stat.blue  .val { color:#00e5ff; }
   .stat.yellow .val { color:#ffd600; }
   .stat.red .val { color:#ff4757; }
-
-  .grid { display:grid; grid-template-columns:1.2fr 1fr; gap:20px; margin-bottom:24px; }
-  .card { background:#13131a; border:1px solid #1e1e2e; border-radius:12px; padding:20px; }
+  .card { background:#13131a; border:1px solid #1e1e2e; border-radius:12px; padding:20px; margin-bottom:20px; }
   .card h2 { color:#00e5ff; font-size:1em; text-transform:uppercase; letter-spacing:1px; margin-bottom:16px; }
-
-  .heatmap { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; }
-  .hm-cell { padding:16px 10px; border-radius:10px; text-align:center; cursor:pointer; transition:transform .2s; }
-  .hm-cell:hover { transform:scale(1.05); }
-  .hm-cell .sym { font-size:.9em; font-weight:700; margin-bottom:4px; }
-  .hm-cell .sig { font-size:.75em; font-weight:600; }
-  .hm-cell .conf { font-size:.7em; color:#aaa; margin-top:4px; }
-  .hm-cell .bar { height:3px; border-radius:2px; margin-top:6px; }
-
-  .hm-long  { background:rgba(0,255,136,.12); border:1px solid #00ff88; }
-  .hm-short { background:rgba(255,71,87,.12);  border:1px solid #ff4757; }
-  .hm-neutral { background:rgba(100,100,120,.1); border:1px solid #333; }
-  .hm-long .sig  { color:#00ff88; }
-  .hm-short .sig { color:#ff4757; }
-  .hm-long .bar  { background:#00ff88; }
-  .hm-short .bar { background:#ff4757; }
-  .hm-neutral .bar { background:#555; }
-
   table { width:100%; border-collapse:collapse; }
   th, td { padding:10px 12px; text-align:left; font-size:.85em; }
   th { color:#666; font-weight:600; text-transform:uppercase; font-size:.75em; letter-spacing:.5px; border-bottom:1px solid #1e1e2e; }
   tr:not(:last-child) td { border-bottom:1px solid #1a1a25; }
   tr:hover td { background:#1a1a25; }
   .pos { color:#00ff88; } .neg { color:#ff4757; }
-
-  .signals-list { list-style:none; }
-  .signal-item { background:#0d0d16; border:1px solid #1e1e2e; border-radius:8px; padding:14px; margin-bottom:10px; }
-  .signal-item .row1 { display:flex; justify-content:space-between; margin-bottom:6px; }
-  .signal-item .symbol { font-weight:700; }
-  .signal-item .side-long  { color:#00ff88; font-weight:700; }
-  .signal-item .side-short { color:#ff4757; font-weight:700; }
-  .signal-item .time { color:#555; font-size:.8em; }
-  .signal-item .levels { display:flex; gap:16px; font-size:.8em; color:#aaa; }
-  .signal-item .conf-badge { background:#00e5ff22; color:#00e5ff; padding:2px 10px; border-radius:10px; font-size:.75em; }
-
-  .refresh-note { text-align:center; color:#444; font-size:.8em; margin-top:20px; }
+  .side-long  { color:#00ff88; font-weight:700; }
+  .side-short { color:#ff4757; font-weight:700; }
+  .auth-panel { display:flex; gap:10px; max-width:540px; margin:0 auto 24px; }
+  .auth-panel input { flex:1; background:#0d0d16; border:1px solid #1e1e2e; color:#e0e0e0; padding:10px 12px; border-radius:8px; font-size:.9em; }
+  .auth-panel button { background:#00e5ff22; color:#00e5ff; border:1px solid #00e5ff44; border-radius:8px; padding:10px 18px; cursor:pointer; font-size:.9em; }
+  .auth-panel button:hover { background:#00e5ff33; }
+  .status { text-align:center; font-size:.8em; color:#666; padding:10px; }
+  .status.error { color:#ff4757; }
+  .empty { color:#444; text-align:center; padding:30px; }
 </style>
 </head>
 <body>
 
 <div class="header">
-  <h1>🚀 Bitget Analyzer v2.0</h1>
+  <h1>Bitget Analyzer v2.1</h1>
   <p>Professional Futures Analyzer — Real-time Signals</p>
-  <span class="badge">● LIVE  |  3min Loop  |  82% Target Winrate</span>
+  <span class="badge" id="status-badge">● Waiting...</span>
+</div>
+
+<div class="auth-panel">
+  <input id="token-input" type="password" placeholder="Dashboard bearer token" />
+  <button id="connect-btn">Connect</button>
 </div>
 
 <div class="stats">
   <div class="stat green">
-    <div class="label">Winrate (30d)</div>
-    <div class="val" id="s-wr">82%</div>
+    <div class="label">Equity (USDT)</div>
+    <div class="val" id="s-equity">—</div>
   </div>
   <div class="stat blue">
-    <div class="label">Profit Factor</div>
-    <div class="val" id="s-pf">2.1</div>
+    <div class="label">Total Signals</div>
+    <div class="val" id="s-total">—</div>
   </div>
   <div class="stat yellow">
-    <div class="label">Active Signals</div>
-    <div class="val" id="s-active">0</div>
+    <div class="label">Open Positions</div>
+    <div class="val" id="s-open">—</div>
   </div>
   <div class="stat green">
-    <div class="label">PnL Today</div>
-    <div class="val pos" id="s-pnl">+0.00%</div>
-  </div>
-</div>
-
-<div class="grid">
-  <!-- Heatmap -->
-  <div class="card">
-    <h2>📊 Signal Heatmap</h2>
-    <div class="heatmap" id="heatmap">
-      <!-- gerado pelo JS -->
-    </div>
-  </div>
-
-  <!-- Volatility -->
-  <div class="card">
-    <h2>⚡ Volatility Rank 24h</h2>
-    <table id="vol-table">
-      <thead>
-        <tr><th>Asset</th><th>Price</th><th>24h Chg</th><th>Vol</th><th>Signal</th></tr>
-      </thead>
-      <tbody id="vol-body"></tbody>
-    </table>
+    <div class="label">Win Rate</div>
+    <div class="val" id="s-wr">—</div>
   </div>
 </div>
 
 <div class="card">
-  <h2>🔔 Recent Signals</h2>
-  <ul class="signals-list" id="signals-list">
-    <li style="color:#444;text-align:center;padding:20px;">Aguardando sinais...</li>
-  </ul>
+  <h2>Recent Signals</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Time</th><th>Symbol</th><th>Side</th><th>Entry</th>
+        <th>SL</th><th>TP2</th><th>Conf</th><th>Status</th><th>PnL</th>
+      </tr>
+    </thead>
+    <tbody id="signals-body">
+      <tr><td colspan="9" class="empty">Connect with a valid token to load signals.</td></tr>
+    </tbody>
+  </table>
 </div>
 
-<div class="refresh-note">Auto-refresh every 30s | Data from Bitget Futures</div>
+<div class="status" id="status-text">Not connected.</div>
 
 <script>
-const SYMBOLS = ['BTC','ETH','SOL','BNB','AVAX'];
-const signalHistory = [];
+const $ = (id) => document.getElementById(id);
+const TOKEN_KEY = "bitget_dashboard_token";
 
-// Demo data generator
-function demoHeatmap() {
-  const hm = document.getElementById('heatmap');
-  hm.innerHTML = '';
-  
-  SYMBOLS.forEach(sym => {
-    const r = Math.random();
-    let cls, sig, conf;
-    
-    if (r > 0.6)      { cls='hm-long';  sig='LONG';    conf=Math.floor(60+r*40); }
-    else if (r < 0.35){ cls='hm-short'; sig='SHORT';   conf=Math.floor(60+(1-r)*40); }
-    else              { cls='hm-neutral'; sig='NEUTRO'; conf=0; }
-    
-    hm.innerHTML += `
-      <div class="hm-cell ${cls}">
-        <div class="sym">${sym}</div>
-        <div class="sig">${sig}</div>
-        <div class="conf">${conf > 0 ? conf+'% conf' : '—'}</div>
-        <div class="bar" style="width:${conf}%"></div>
-      </div>`;
-  });
+function authHeaders() {
+  const token = sessionStorage.getItem(TOKEN_KEY) || "";
+  return token ? { "Authorization": "Bearer " + token } : {};
 }
 
-function demoVolatility() {
-  const body = document.getElementById('vol-body');
-  const prices = {BTC:85000,ETH:1950,SOL:130,BNB:580,AVAX:25};
-  body.innerHTML = '';
-  
-  SYMBOLS.forEach(sym => {
-    const chg = (Math.random()*8-4).toFixed(2);
-    const vol = (Math.random()*3+0.5).toFixed(1);
-    const sig = Math.random() > 0.6 ? '🟢 LONG' : Math.random() > 0.5 ? '🔴 SHORT' : '⚪';
-    const cls = chg >= 0 ? 'pos' : 'neg';
-    const p = prices[sym];
-    
-    body.innerHTML += `
-      <tr>
-        <td><strong>${sym}</strong></td>
-        <td>$${p.toLocaleString()}</td>
-        <td class="${cls}">${chg >= 0 ? '+' : ''}${chg}%</td>
-        <td>${vol}x</td>
-        <td>${sig}</td>
-      </tr>`;
-  });
+async function fetchJSON(path) {
+  const resp = await fetch(path, { headers: authHeaders() });
+  if (resp.status === 401) throw new Error("Unauthorized. Check your bearer token.");
+  if (resp.status === 503) throw new Error("API auth not configured on server.");
+  if (!resp.ok) throw new Error("HTTP " + resp.status);
+  return resp.json();
 }
 
-function demoSignal() {
-  const sym = SYMBOLS[Math.floor(Math.random()*SYMBOLS.length)];
-  const isLong = Math.random() > 0.4;
-  const prices = {BTC:85000,ETH:1950,SOL:130,BNB:580,AVAX:25};
-  const entry = prices[sym];
-  const conf = Math.floor(75 + Math.random()*20);
-  const sl = isLong ? (entry*0.985).toFixed(2) : (entry*1.015).toFixed(2);
-  const tp1 = isLong ? (entry*1.015).toFixed(2) : (entry*0.985).toFixed(2);
-  const tp2 = isLong ? (entry*1.030).toFixed(2) : (entry*0.970).toFixed(2);
-  
-  const list = document.getElementById('signals-list');
-  const now = new Date().toLocaleTimeString('pt-BR');
-  
-  const item = document.createElement('li');
-  item.className = 'signal-item';
-  item.innerHTML = `
-    <div class="row1">
-      <span class="symbol">${sym}USDT <span class="${isLong ? 'side-long' : 'side-short'}">${isLong ? '▲ LONG' : '▼ SHORT'}</span></span>
-      <span class="conf-badge">${conf}% conf</span>
-      <span class="time">${now}</span>
-    </div>
-    <div class="levels">
-      <span>Entry <strong>$${entry.toLocaleString()}</strong></span>
-      <span>SL <strong style="color:#ff4757">$${sl}</strong></span>
-      <span>TP1 <strong style="color:#00ff88">$${tp1}</strong></span>
-      <span>TP2 <strong style="color:#00ff88">$${tp2}</strong></span>
-      <span>Lev 5x</span>
-    </div>`;
-  
-  // Remove placeholder
-  const ph = list.querySelector('li[style]');
-  if (ph) ph.remove();
-  
-  list.insertBefore(item, list.firstChild);
-  if (list.children.length > 10) list.removeChild(list.lastChild);
-  
-  document.getElementById('s-active').textContent = list.children.length;
+function fmtSide(side) {
+  const cls = side === "long" ? "side-long" : "side-short";
+  const arrow = side === "long" ? "▲" : "▼";
+  return `<span class="${cls}">${arrow} ${side.toUpperCase()}</span>`;
 }
 
-// Initial render
-demoHeatmap();
-demoVolatility();
+function fmtPnl(pnl) {
+  if (pnl === null || pnl === undefined) return "—";
+  const cls = pnl >= 0 ? "pos" : "neg";
+  return `<span class="${cls}">${pnl >= 0 ? "+" : ""}${Number(pnl).toFixed(2)}</span>`;
+}
 
-// Auto-refresh
+function renderSignals(signals) {
+  const body = $("signals-body");
+  if (!signals.length) {
+    body.innerHTML = '<tr><td colspan="9" class="empty">No signals yet.</td></tr>';
+    return;
+  }
+  body.innerHTML = signals.map(s => `
+    <tr>
+      <td>${new Date(s.timestamp).toLocaleString("pt-BR")}</td>
+      <td><strong>${s.symbol}</strong></td>
+      <td>${fmtSide(s.side)}</td>
+      <td>${Number(s.entry).toLocaleString()}</td>
+      <td class="neg">${Number(s.sl).toLocaleString()}</td>
+      <td class="pos">${Number(s.tp2).toLocaleString()}</td>
+      <td>${(s.confidence * 100).toFixed(0)}%</td>
+      <td>${s.status}</td>
+      <td>${fmtPnl(s.pnl)}</td>
+    </tr>
+  `).join("");
+}
+
+function computeWinRate(signals) {
+  const closed = signals.filter(s => s.status !== "open" && s.pnl !== null);
+  if (!closed.length) return "—";
+  const wins = closed.filter(s => s.pnl > 0).length;
+  return ((wins / closed.length) * 100).toFixed(0) + "%";
+}
+
+async function refresh() {
+  const badge = $("status-badge");
+  const status = $("status-text");
+  try {
+    const [signals, equity] = await Promise.all([
+      fetchJSON("/api/signals?limit=100"),
+      fetchJSON("/api/equity"),
+    ]);
+    renderSignals(signals);
+    $("s-total").textContent = signals.length;
+    $("s-open").textContent = signals.filter(s => s.status === "open").length;
+    $("s-wr").textContent = computeWinRate(signals);
+    $("s-equity").textContent = equity.equity !== null ? Number(equity.equity).toFixed(2) : "—";
+    badge.textContent = "● LIVE";
+    badge.style.color = "#00ff88";
+    status.textContent = "Last update: " + new Date().toLocaleTimeString("pt-BR");
+    status.classList.remove("error");
+  } catch (e) {
+    badge.textContent = "● OFFLINE";
+    badge.style.color = "#ff4757";
+    status.textContent = e.message;
+    status.classList.add("error");
+  }
+}
+
+$("connect-btn").addEventListener("click", () => {
+  const token = $("token-input").value.trim();
+  if (!token) return;
+  sessionStorage.setItem(TOKEN_KEY, token);
+  refresh();
+});
+
+// Auto-connect if token already set
+if (sessionStorage.getItem(TOKEN_KEY)) {
+  $("token-input").value = sessionStorage.getItem(TOKEN_KEY);
+  refresh();
+}
+
 setInterval(() => {
-  demoHeatmap();
-  demoVolatility();
+  if (sessionStorage.getItem(TOKEN_KEY)) refresh();
 }, 30000);
-
-// New signal every 3 minutes (demo)
-setTimeout(() => {
-  demoSignal();
-  setInterval(demoSignal, 180000);
-}, 5000);
-
-// In production, replace demo functions with:
-// fetch('/api/signals').then(r => r.json()).then(renderSignals)
-// fetch('/api/volatility').then(r => r.json()).then(renderVolatility)
 </script>
 </body>
 </html>
